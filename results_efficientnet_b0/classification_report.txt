@@ -1,0 +1,12 @@
+Test Loss: 0.2239
+Test Accuracy: 0.9542
+
+               precision    recall  f1-score   support
+
+kertas_karton     0.9930    0.9530    0.9726       149
+        logam     0.8592    0.9839    0.9173        62
+      plastik     0.9714    0.9315    0.9510        73
+
+     accuracy                         0.9542       284
+    macro avg     0.9412    0.9561    0.9470       284
+ weighted avg     0.9582    0.9542    0.9550       284
