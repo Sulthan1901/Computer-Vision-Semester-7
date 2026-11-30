@@ -10,15 +10,15 @@ Proyek ini membandingkan dua arsitektur CNN ringan, **MobileNetV3** dan **Effici
 
 ## Status Proyek
 
-> Terakhir diperbarui: 11 November 2026
+> Terakhir diperbarui: 30 November 2026
 
 | Tahap | Rencana (dari proposal) | Status |
 |---|---|---|
 | 1. Proposal dan pemilihan dataset | Minggu 1 (2-8 Nov) | Bagian Dataset selesai disusun, penggabungan ke proposal kelompok menunggu konfirmasi |
-| 2. Persiapan data | Minggu 2 (9-15 Nov) | **Sedang berjalan.** Skrip persiapan data selesai, kode augmentasi belum |
-| 3. Pelatihan dan tuning model | Minggu 3 (16-22 Nov) | Belum dimulai |
-| 4. Evaluasi dan analisis perbandingan | Minggu 4 (23-29 Nov) | Belum dimulai |
-| 5. Laporan akhir dan bahan presentasi | Minggu 5 (30 Nov-4 Des) | Belum dimulai |
+| 2. Persiapan data | Minggu 2 (9-15 Nov) | **Selesai.** Dataset dibangun dari split resmi |
+| 3. Pelatihan dan tuning model | Minggu 3 (16-22 Nov) | **Selesai.** EfficientNet-B0 dan MobileNetV3-Large telah dilatih |
+| 4. Evaluasi dan analisis perbandingan | Minggu 4 (23-29 Nov) | **Selesai.** Kedua model diuji pada test set yang sama |
+| 5. Laporan akhir dan bahan presentasi | Minggu 5 (30 Nov-4 Des) | **Berlangsung.** Hasil evaluasi tersedia untuk dimasukkan ke laporan |
 | 6. Presentasi akhir | Minggu 6 (7-18 Des) | Belum dimulai |
 
 ### Rincian pekerjaan
@@ -30,20 +30,18 @@ Proyek ini membandingkan dua arsitektur CNN ringan, **MobileNetV3** dan **Effici
 - [ ] Bagian 5 digabung ke proposal kelompok dan dikumpulkan (Checkpoint 2)
 
 **Tahap 2: Persiapan data**
-- [x] Skrip persiapan data (`prepare_dataset.py`), sudah diuji pada beberapa struktur folder
-- [x] Split latih/validasi/uji berbasis kelompok (`data/splits.csv`)
-- [x] Bobot kelas untuk loss (`data/class_weights.json`)
-- [x] Spesifikasi augmentasi dan pratinjau (`docs/figures/`)
-- [ ] Menyepakati framework (PyTorch atau Keras) dengan Anggota 2 dan 3
-- [ ] Kode DataLoader dan augmentasi sesuai framework
-- [ ] Membagikan `splits.csv` agar semua model memakai split yang sama
+- [x] Menggunakan split resmi berbasis kelompok (`dataset_final/splits.csv`)
+- [x] Menyusun folder train/val/test dan bobot kelas dengan `build_from_splits.py`
+- [x] Menyepakati TensorFlow/Keras dan menerapkan augmentasi di dalam kedua model
 
-**Tahap 3-6: Belum dimulai**
-- [ ] Baseline dan tuning MobileNetV3
-- [ ] Baseline dan tuning EfficientNet-B0 dengan protokol yang sama
-- [ ] Evaluasi pada data uji: metrik, confusion matrix, waktu inferensi
-- [ ] Analisis perbandingan hasil
-- [ ] Laporan akhir dan presentasi
+**Tahap 3-4: Pelatihan dan evaluasi**
+- [x] Melatih MobileNetV3-Large dan EfficientNet-B0 dengan protokol yang sama
+- [x] Mengukur accuracy, precision, recall, macro/weighted F1, dan waktu inferensi
+- [x] Membandingkan confusion matrix dan pasangan kelas yang sering tertukar
+
+**Tahap 5-6: Laporan dan presentasi**
+- [ ] Menulis laporan akhir dan menyiapkan bahan presentasi dengan hasil evaluasi
+- [ ] Presentasi akhir
 
 ---
 
@@ -54,7 +52,9 @@ Proyek ini membandingkan dua arsitektur CNN ringan, **MobileNetV3** dan **Effici
 - Repositori: https://github.com/garythung/trashnet (lisensi MIT)
 - Berkas: https://raw.githubusercontent.com/garythung/trashnet/master/data/dataset-resized.zip
 
-Dataset **tidak diunggah ke repositori ini**. Jalankan `prepare_dataset.py` untuk mengunduhnya otomatis.
+Dataset gambar **tidak diunggah ke repositori ini**. Jalankan `build_from_splits.py` untuk
+mengunduh TrashNet dan menyusun folder data mengikuti split resmi pada
+`dataset_final/splits.csv`.
 
 ### Seleksi kelas
 
@@ -83,30 +83,23 @@ Rasio kelas terbesar terhadap terkecil adalah 2,43 : 1.
 - Sebagian citra adalah **foto objek yang sama dari sudut sedikit berbeda** (near-duplicate). Deteksi otomatis (dHash 256-bit, jarak Hamming <= 12, dalam kelas yang sama) menemukan 10 kelompok yang berisi 25 citra (sekitar 1,3%). Jumlah sebenarnya bisa lebih banyak karena dataset tidak menyertakan identitas objek.
 - Split acak akan memisahkan sebagian pasangan kembar ke data latih dan data uji (kebocoran data, akurasi terlalu optimis). Karena itu split dibuat **stratified dan berbasis kelompok** sehingga kembaran selalu berada di subset yang sama.
 
-Gambar pendukung ada di `docs/figures/`:
-
-| Gambar | Isi |
-|---|---|
-| `Gambar_1_Contoh_Citra_Per_Kelas.png` | 15 contoh citra, 5 per kelas |
-| `Gambar_2_Distribusi_Kelas_dan_Split.png` | Distribusi kelas dan pembagian latih/validasi/uji |
-| `Gambar_3_Pratinjau_Augmentasi.png` | Contoh hasil augmentasi |
-
 ---
 
-## Pra-pemrosesan dan augmentasi (rencana)
+## Pra-pemrosesan dan augmentasi
 
-**Pra-pemrosesan** (sama untuk kedua model): resize 224x224 (bilinear, tanpa crop), skala piksel ke [0, 1], normalisasi mean/std ImageNet (0,485; 0,456; 0,406) / (0,229; 0,224; 0,225). Jika framework sudah memasukkan normalisasi di dalam model (misalnya Keras), langkah ini menyesuaikan. Ketidakseimbangan kelas ditangani dengan bobot kelas pada loss (`data/class_weights.json`), bukan oversampling.
+**Pra-pemrosesan** (sama untuk kedua model): citra RGB di-resize ke 224x224 tanpa crop.
+Normalisasi piksel dilakukan oleh preprocessing bawaan backbone Keras. Ketidakseimbangan
+kelas ditangani dengan bobot kelas dari `dataset_final/class_weights.json`, bukan
+oversampling.
 
 **Augmentasi** (hanya data latih, on-the-fly, identik untuk kedua model):
 
 | Teknik | Parameter |
 |---|---|
-| Flip horizontal | p = 0,5 |
-| Flip vertikal | p = 0,5 |
-| Rotasi | +-30 derajat, area kosong diisi putih |
-| Zoom dan translasi | skala 0,85-1,15x, geser hingga 10% |
-| Color jitter | brightness +-30%, contrast +-30%, saturation +-20%, hue +-0,02 |
-| Gaussian blur | kernel 3, sigma 0,1-1,0, p = 0,2 |
+| Flip horizontal dan vertikal | `RandomFlip("horizontal_and_vertical")` |
+| Rotasi | `RandomRotation(0.2)` |
+| Zoom | `RandomZoom(0.15)` |
+| Contrast | `RandomContrast(0.15)` |
 
 Augmentasi tidak mengubah latar menjadi ramai, sehingga ketahanan model pada foto berlatar kompleks tetap perlu diuji dan dicatat sebagai keterbatasan.
 
@@ -125,33 +118,60 @@ source .venv/bin/activate          # macOS / Linux
 # 2. Instal pustaka
 pip install -r requirements.txt
 
-# 3a. Jika BELUM punya dataset: unduh otomatis
-python prepare_dataset.py --out dataset_final
-
-# 3b. Jika SUDAH punya dataset (folder berisi cardboard, glass, metal, paper, plastic, trash)
-python prepare_dataset.py --data-dir "path/ke/folder_dataset" --out dataset_final
+# 3. Unduh TrashNet dan susun dataset sesuai split resmi
+python build_from_splits.py
 ```
 
 ### Evaluasi dan perbandingan kedua model
 
-Setelah melatih kedua model dan memastikan `dataset_final/test/` berasal dari split yang
-sama, jalankan evaluasi terpisah berikut:
+Untuk melatih ulang model, jalankan:
+
+```bash
+python train_efficientnet.py
+python train_mobilenetv3.py
+```
+
+Setelah checkpoint kedua model tersedia, evaluasi keduanya pada `dataset_final/test/`
+yang sama tanpa melatih ulang:
 
 ```bash
 python evaluate_models.py
 ```
 
 Skrip memuat checkpoint `results_efficientnet_b0/best_efficientnet_b0.keras` dan
-`results_mobilenetv3/best_mobilenetv3_large.keras`, lalu menguji keduanya pada test set
-yang sama tanpa melatih ulang. Hasil tersimpan di `results_comparison/`: accuracy,
-precision/recall/F1 per kelas dan macro/weighted, confusion matrix dan pasangan kelas yang
-paling sering tertukar, serta rata-rata/median/P95 waktu inferensi per gambar. Latency
-mencakup pemanggilan model dan sinkronisasi hasil, tetapi tidak mencakup pembacaan atau
-preprocessing gambar.
+`results_mobilenetv3/best_mobilenetv3_large.keras`. Hasil tersimpan di `results_comparison/`:
+accuracy, precision/recall/F1 per kelas dan macro/weighted, confusion matrix dan pasangan
+kelas yang paling sering tertukar, serta rata-rata/median/P95 waktu inferensi per gambar.
+Latency mencakup pemanggilan model dan sinkronisasi hasil, tetapi tidak mencakup pembacaan
+atau preprocessing gambar.
 
 Grafik yang dihasilkan: `metric_comparison.png`, `inference_latency.png`,
 `confusion_matrices.png`, dan `test_class_distribution.png`. Jika checkpoint tersimpan di
 lokasi berbeda, gunakan opsi `--efficientnet-path` atau `--mobilenetv3-path`.
+
+### Hasil evaluasi
+
+Evaluasi dilakukan pada **284 gambar test**: 149 kertas/karton, 62 logam, dan 73 plastik.
+Macro F1-score menjadi metrik utama karena distribusi kelas tidak seimbang.
+
+| Model | Accuracy | Macro Precision | Macro Recall | Macro F1-score | Rata-rata inferensi |
+|---|---:|---:|---:|---:|---:|
+| EfficientNet-B0 | **95,42%** | **94,12%** | **95,61%** | **94,70%** | 489,96 ms/gambar |
+| MobileNetV3-Large | 92,96% | 91,30% | 92,65% | 91,51% | **291,05 ms/gambar** |
+
+EfficientNet-B0 memperoleh skor klasifikasi lebih tinggi, sedangkan MobileNetV3-Large
+memiliki rata-rata latency lebih rendah pada perangkat yang diuji. Pasangan kelas yang
+paling sering tertukar adalah kertas/karton dengan logam pada EfficientNet-B0 (6 gambar),
+serta plastik yang diprediksi sebagai logam pada MobileNetV3-Large (11 gambar).
+
+Latency diukur pada CPU yang sama untuk kedua model, dengan input yang sudah dimuat dan
+di-resize; waktu membaca dan preprocessing gambar tidak termasuk. Hasil lengkap:
+[laporan klasifikasi](results_comparison/test_classification_report.txt),
+[metrik JSON](results_comparison/test_metrics.json),
+[grafik metrik](results_comparison/metric_comparison.png),
+[grafik latency](results_comparison/inference_latency.png),
+[confusion matrix](results_comparison/confusion_matrices.png), dan
+[distribusi kelas test](results_comparison/test_class_distribution.png).
 
 Hasil di folder `dataset_final/`:
 
@@ -166,7 +186,7 @@ dataset_final/
 
 Skrip akan menampilkan PERINGATAN jika jumlah citra per kelas berbeda dari TrashNet resmi. Jika itu muncul, angka pada tabel di atas perlu dihitung ulang.
 
-> Agar semua anggota memakai split yang sama, gunakan `data/splits.csv` dari repositori ini sebagai acuan bersama.
+> Agar semua anggota memakai split yang sama, gunakan `dataset_final/splits.csv` dari repositori ini sebagai acuan bersama.
 
 ---
 
@@ -176,15 +196,17 @@ Skrip akan menampilkan PERINGATAN jika jumlah citra per kelas berbeda dari Trash
 .
 ├── README.md
 ├── requirements.txt
-├── prepare_dataset.py        # persiapan data: seleksi kelas, deteksi kembaran, split, salin file
-├── data/
-│   ├── splits.csv            # daftar citra, kelas asal, label, grup, dan subset (train/val/test)
-│   └── class_weights.json    # bobot kelas dari data latih
-└── docs/
-    └── figures/              # gambar untuk proposal dan laporan
+├── build_from_splits.py      # susun dataset dari split resmi
+├── train_efficientnet.py     # latih EfficientNet-B0
+├── train_mobilenetv3.py      # latih MobileNetV3-Large
+├── evaluate_models.py        # evaluasi dan bandingkan kedua model
+├── dataset_final/
+│   ├── splits.csv
+│   └── class_weights.json
+└── results_comparison/       # metrik, laporan, dan visualisasi test set
 ```
 
-Folder dataset, virtual environment, dan bobot model tidak diunggah (lihat `.gitignore`).
+Folder gambar dataset dan virtual environment tidak diunggah (lihat `.gitignore`).
 
 ---
 
