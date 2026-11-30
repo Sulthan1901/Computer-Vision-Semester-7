@@ -1,0 +1,37 @@
+Jumlah gambar test: 284
+Urutan kelas: kertas_karton, logam, plastik
+Latency diukur per gambar pada tensor yang sudah dimuat/resized; waktu baca dan preprocessing gambar tidak termasuk.
+
+=== EfficientNet-B0 ===
+               precision    recall  f1-score   support
+
+kertas_karton     0.9930    0.9530    0.9726       149
+        logam     0.8592    0.9839    0.9173        62
+      plastik     0.9714    0.9315    0.9510        73
+
+     accuracy                         0.9542       284
+    macro avg     0.9412    0.9561    0.9470       284
+ weighted avg     0.9582    0.9542    0.9550       284
+
+Latency: mean=489.965 ms/gambar, median=398.907 ms/gambar, P95=969.921 ms/gambar, throughput=2.04 gambar/detik
+Pasangan kelas paling sering tertukar:
+- kertas_karton <-> logam: 6 gambar (5 dan 1 per arah)
+- logam <-> plastik: 5 gambar (0 dan 5 per arah)
+- kertas_karton <-> plastik: 2 gambar (2 dan 0 per arah)
+
+=== MobileNetV3-Large ===
+               precision    recall  f1-score   support
+
+kertas_karton     0.9930    0.9463    0.9691       149
+        logam     0.7922    0.9839    0.8777        62
+      plastik     0.9538    0.8493    0.8986        73
+
+     accuracy                         0.9296       284
+    macro avg     0.9130    0.9265    0.9151       284
+ weighted avg     0.9391    0.9296    0.9310       284
+
+Latency: mean=291.051 ms/gambar, median=219.307 ms/gambar, P95=783.303 ms/gambar, throughput=3.44 gambar/detik
+Pasangan kelas paling sering tertukar:
+- logam <-> plastik: 11 gambar (0 dan 11 per arah)
+- kertas_karton <-> logam: 6 gambar (5 dan 1 per arah)
+- kertas_karton <-> plastik: 3 gambar (3 dan 0 per arah)

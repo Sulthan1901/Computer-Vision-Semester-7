@@ -1,0 +1,189 @@
+{
+  "test_samples": 284,
+  "class_names": [
+    "kertas_karton",
+    "logam",
+    "plastik"
+  ],
+  "test_class_counts": {
+    "kertas_karton": 149,
+    "logam": 62,
+    "plastik": 73
+  },
+  "models": {
+    "EfficientNet-B0": {
+      "accuracy": 0.954225352112676,
+      "macro_avg": {
+        "precision": 0.9411968313376765,
+        "recall": 0.9561326504283972,
+        "f1-score": 0.946981641285895,
+        "support": 284.0
+      },
+      "weighted_avg": {
+        "precision": 0.9582392017821496,
+        "recall": 0.954225352112676,
+        "f1-score": 0.9549878947073216,
+        "support": 284.0
+      },
+      "per_class": {
+        "kertas_karton": {
+          "precision": 0.993006993006993,
+          "recall": 0.9530201342281879,
+          "f1-score": 0.9726027397260274,
+          "support": 149.0
+        },
+        "logam": {
+          "precision": 0.8591549295774648,
+          "recall": 0.9838709677419355,
+          "f1-score": 0.9172932330827067,
+          "support": 62.0
+        },
+        "plastik": {
+          "precision": 0.9714285714285714,
+          "recall": 0.9315068493150684,
+          "f1-score": 0.951048951048951,
+          "support": 73.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          142,
+          5,
+          2
+        ],
+        [
+          1,
+          61,
+          0
+        ],
+        [
+          0,
+          5,
+          68
+        ]
+      ],
+      "most_confused_class_pairs": [
+        {
+          "classes": [
+            "kertas_karton",
+            "logam"
+          ],
+          "total_misclassifications": 6,
+          "actual_first_predicted_second": 5,
+          "actual_second_predicted_first": 1
+        },
+        {
+          "classes": [
+            "logam",
+            "plastik"
+          ],
+          "total_misclassifications": 5,
+          "actual_first_predicted_second": 0,
+          "actual_second_predicted_first": 5
+        },
+        {
+          "classes": [
+            "kertas_karton",
+            "plastik"
+          ],
+          "total_misclassifications": 2,
+          "actual_first_predicted_second": 2,
+          "actual_second_predicted_first": 0
+        }
+      ],
+      "inference_latency": {
+        "mean_ms_per_image": 489.9646221841669,
+        "median_ms_per_image": 398.9066000212915,
+        "p95_ms_per_image": 969.9209800193782,
+        "images_per_second": 2.0409636833414515
+      }
+    },
+    "MobileNetV3-Large": {
+      "accuracy": 0.9295774647887324,
+      "macro_avg": {
+        "precision": 0.9130038975109399,
+        "recall": 0.9264982536891003,
+        "f1-score": 0.9151069104375845,
+        "support": 284.0
+      },
+      "weighted_avg": {
+        "precision": 0.9390787203274806,
+        "recall": 0.9295774647887324,
+        "f1-score": 0.9309972593764811,
+        "support": 284.0
+      },
+      "per_class": {
+        "kertas_karton": {
+          "precision": 0.9929577464788732,
+          "recall": 0.9463087248322147,
+          "f1-score": 0.9690721649484536,
+          "support": 149.0
+        },
+        "logam": {
+          "precision": 0.7922077922077922,
+          "recall": 0.9838709677419355,
+          "f1-score": 0.8776978417266187,
+          "support": 62.0
+        },
+        "plastik": {
+          "precision": 0.9538461538461539,
+          "recall": 0.8493150684931506,
+          "f1-score": 0.8985507246376812,
+          "support": 73.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          141,
+          5,
+          3
+        ],
+        [
+          1,
+          61,
+          0
+        ],
+        [
+          0,
+          11,
+          62
+        ]
+      ],
+      "most_confused_class_pairs": [
+        {
+          "classes": [
+            "logam",
+            "plastik"
+          ],
+          "total_misclassifications": 11,
+          "actual_first_predicted_second": 0,
+          "actual_second_predicted_first": 11
+        },
+        {
+          "classes": [
+            "kertas_karton",
+            "logam"
+          ],
+          "total_misclassifications": 6,
+          "actual_first_predicted_second": 5,
+          "actual_second_predicted_first": 1
+        },
+        {
+          "classes": [
+            "kertas_karton",
+            "plastik"
+          ],
+          "total_misclassifications": 3,
+          "actual_first_predicted_second": 3,
+          "actual_second_predicted_first": 0
+        }
+      ],
+      "inference_latency": {
+        "mean_ms_per_image": 291.05072887388917,
+        "median_ms_per_image": 219.30715002235956,
+        "p95_ms_per_image": 783.3027150074478,
+        "images_per_second": 3.4358271627393693
+      }
+    }
+  }
+}

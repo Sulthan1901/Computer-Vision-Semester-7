@@ -114,7 +114,7 @@ Augmentasi tidak mengubah latar menjadi ramai, sehingga ketahanan model pada fot
 
 ## Cara menjalankan
 
-Persyaratan: Python 3.10 atau lebih baru.
+Persyaratan: Python 3.10 atau versi yang didukung oleh TensorFlow.
 
 ```bash
 # 1. Buat dan aktifkan virtual environment
@@ -131,6 +131,27 @@ python prepare_dataset.py --out dataset_final
 # 3b. Jika SUDAH punya dataset (folder berisi cardboard, glass, metal, paper, plastic, trash)
 python prepare_dataset.py --data-dir "path/ke/folder_dataset" --out dataset_final
 ```
+
+### Evaluasi dan perbandingan kedua model
+
+Setelah melatih kedua model dan memastikan `dataset_final/test/` berasal dari split yang
+sama, jalankan evaluasi terpisah berikut:
+
+```bash
+python evaluate_models.py
+```
+
+Skrip memuat checkpoint `results_efficientnet_b0/best_efficientnet_b0.keras` dan
+`results_mobilenetv3/best_mobilenetv3_large.keras`, lalu menguji keduanya pada test set
+yang sama tanpa melatih ulang. Hasil tersimpan di `results_comparison/`: accuracy,
+precision/recall/F1 per kelas dan macro/weighted, confusion matrix dan pasangan kelas yang
+paling sering tertukar, serta rata-rata/median/P95 waktu inferensi per gambar. Latency
+mencakup pemanggilan model dan sinkronisasi hasil, tetapi tidak mencakup pembacaan atau
+preprocessing gambar.
+
+Grafik yang dihasilkan: `metric_comparison.png`, `inference_latency.png`,
+`confusion_matrices.png`, dan `test_class_distribution.png`. Jika checkpoint tersimpan di
+lokasi berbeda, gunakan opsi `--efficientnet-path` atau `--mobilenetv3-path`.
 
 Hasil di folder `dataset_final/`:
 
