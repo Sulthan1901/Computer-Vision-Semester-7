@@ -6,3 +6,4 @@ scipy>=1.10
 tensorflow>=2.13
 matplotlib>=3.7
 seaborn>=0.12
+gradio>=5.0

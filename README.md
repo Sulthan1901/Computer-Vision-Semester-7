@@ -149,6 +149,19 @@ Grafik yang dihasilkan: `metric_comparison.png`, `inference_latency.png`,
 `confusion_matrices.png`, dan `test_class_distribution.png`. Jika checkpoint tersimpan di
 lokasi berbeda, gunakan opsi `--efficientnet-path` atau `--mobilenetv3-path`.
 
+### Demo lokal untuk presentasi
+
+Pastikan kedua checkpoint model tersedia di folder `results_efficientnet_b0/` dan
+`results_mobilenetv3/`, lalu jalankan dari root repositori:
+
+```bash
+python app.py
+```
+
+Buka `http://127.0.0.1:7860` di browser, unggah gambar, lalu klik **Klasifikasikan**
+untuk melihat prediksi kedua model. Server hanya menerima koneksi lokal (`127.0.0.1`)
+dan tidak membuat tautan publik. Hentikan dengan `Ctrl+C` di terminal.
+
 ### Hasil evaluasi
 
 Evaluasi dilakukan pada **284 gambar test**: 149 kertas/karton, 62 logam, dan 73 plastik.
@@ -200,6 +213,7 @@ Skrip akan menampilkan PERINGATAN jika jumlah citra per kelas berbeda dari Trash
 ├── train_efficientnet.py     # latih EfficientNet-B0
 ├── train_mobilenetv3.py      # latih MobileNetV3-Large
 ├── evaluate_models.py        # evaluasi dan bandingkan kedua model
+├── app.py                    # demo prediksi lokal untuk presentasi
 ├── dataset_final/
 │   ├── splits.csv
 │   └── class_weights.json
