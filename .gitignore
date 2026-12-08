@@ -1,10 +1,18 @@
-# Virtual Environment
+# Virtual Environment & Python Cache
 venv/
 .venv/
+__pycache__/
+*.pyc
 
 # Raw Dataset & Temporary Downloads
 trashnet_raw/
 *.zip
+cardboard/
+glass/
+metal/
+paper/
+plastic/
+trash/
 
 # Menyimpan file CSV & JSON saja dari dataset_final, abaikan folder gambar fisiknya
 dataset_final/train/
