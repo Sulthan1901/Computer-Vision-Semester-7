@@ -1,4 +1,14 @@
-"""Evaluate both trained classifiers on the shared, held-out test split."""
+"""Evaluate both trained classifiers on the shared, held-out test split.
+
+Output di results_comparison/:
+- test_metrics.json, test_classification_report.txt, model_comparison.csv
+- mcnemar_test.json (uji signifikansi selisih kedua model)
+- misclassified_<model>.csv (daftar semua gambar test yang salah diprediksi)
+- confusion_matrices.png, metric_comparison.png, inference_latency.png,
+  test_class_distribution.png
+- prediction_examples_<model>.png (contoh prediksi benar dan salah dengan label
+  aktual dan prediksi, visual wajib Track A)
+"""
 
 import argparse
 import csv
@@ -10,11 +20,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
 import tensorflow as tf
+from PIL import Image
+from scipy.stats import binomtest
 from sklearn.metrics import classification_report, confusion_matrix
 
 ROOT = Path(__file__).resolve().parent
 IMG_SIZE = (224, 224)
 BATCH_SIZE = 32
+ALPHA = 0.05
+N_CORRECT_EXAMPLES = 6
+N_WRONG_EXAMPLES = 12
 MODEL_PATHS = {
     "EfficientNet-B0": ROOT / "results_efficientnet_b0" / "best_efficientnet_b0.keras",
     "MobileNetV3-Large": ROOT / "results_mobilenetv3" / "best_mobilenetv3_large.keras",
@@ -36,6 +51,10 @@ def parse_args():
     return parser.parse_args()
 
 
+def slugify(name):
+    return name.lower().replace("-", "_").replace(" ", "_")
+
+
 def load_test_dataset(dataset_dir, class_names):
     test_dir = dataset_dir / "test"
     if not test_dir.is_dir():
@@ -49,7 +68,9 @@ def load_test_dataset(dataset_dir, class_names):
         label_mode="int",
         shuffle=False,
     )
-    return test_ds.prefetch(tf.data.AUTOTUNE)
+    # Urutan file_paths sama dengan urutan gambar karena shuffle=False
+    file_paths = list(test_ds.file_paths)
+    return test_ds.prefetch(tf.data.AUTOTUNE), file_paths
 
 
 def measure_single_image_latency(model, test_ds):
@@ -145,7 +166,126 @@ def evaluate_one_model(model_name, model_path, test_ds, y_true, class_names):
         "most_confused_class_pairs": confusion_pairs,
         "inference_latency": latency,
         "classification_report": report_text,
+        # Dipakai untuk McNemar dan contoh prediksi, tidak disimpan ke JSON
+        "y_pred": y_pred,
+        "probabilities": probabilities,
     }
+
+
+def mcnemar_exact(y_true, pred_a, pred_b, name_a, name_b):
+    """Uji McNemar exact (binomial dua sisi) untuk dua model pada test set yang sama."""
+    correct_a = pred_a == y_true
+    correct_b = pred_b == y_true
+    both_correct = int(np.sum(correct_a & correct_b))
+    a_only = int(np.sum(correct_a & ~correct_b))
+    b_only = int(np.sum(~correct_a & correct_b))
+    both_wrong = int(np.sum(~correct_a & ~correct_b))
+    discordant = a_only + b_only
+
+    if discordant == 0:
+        p_value = 1.0
+    else:
+        p_value = float(
+            binomtest(min(a_only, b_only), discordant, 0.5, alternative="two-sided").pvalue
+        )
+
+    return {
+        "method": "McNemar exact (binomial, dua sisi)",
+        "alpha": ALPHA,
+        "model_a": name_a,
+        "model_b": name_b,
+        "both_correct": both_correct,
+        "a_correct_b_wrong": a_only,
+        "a_wrong_b_correct": b_only,
+        "both_wrong": both_wrong,
+        "discordant_pairs": discordant,
+        "p_value": p_value,
+        "significant": bool(p_value < ALPHA),
+    }
+
+
+def save_misclassified_csv(model_name, model_result, y_true, file_paths, class_names, output_dir):
+    y_pred = model_result["y_pred"]
+    probabilities = model_result["probabilities"]
+    wrong = np.where(y_pred != y_true)[0]
+    path = output_dir / f"misclassified_{slugify(model_name)}.csv"
+    with open(path, "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow(["file", "aktual", "prediksi", "confidence_prediksi"])
+        for index in wrong:
+            writer.writerow(
+                [
+                    Path(file_paths[index]).name,
+                    class_names[y_true[index]],
+                    class_names[y_pred[index]],
+                    f"{probabilities[index, y_pred[index]]:.4f}",
+                ]
+            )
+    return len(wrong)
+
+
+def pick_examples(y_true, y_pred, probabilities, n_classes):
+    """Pilih contoh benar (satu per kelas, confidence tertinggi) dan contoh salah
+    (confidence prediksi tertinggi lebih dulu, jadi kesalahan yang paling yakin)."""
+    confidence = probabilities[np.arange(len(y_pred)), y_pred]
+
+    correct_examples = []
+    for class_index in range(n_classes):
+        candidates = np.where((y_true == class_index) & (y_pred == class_index))[0]
+        if candidates.size:
+            correct_examples.append(int(candidates[np.argmax(confidence[candidates])]))
+    correct_examples = correct_examples[:N_CORRECT_EXAMPLES]
+
+    wrong = np.where(y_pred != y_true)[0]
+    wrong_examples = [int(i) for i in wrong[np.argsort(-confidence[wrong])]][:N_WRONG_EXAMPLES]
+    return correct_examples, wrong_examples, confidence
+
+
+def plot_prediction_examples(model_name, model_result, y_true, file_paths, class_names, output_dir):
+    y_pred = model_result["y_pred"]
+    correct_idx, wrong_idx, confidence = pick_examples(
+        y_true, y_pred, model_result["probabilities"], len(class_names)
+    )
+
+    sections = [("Prediksi benar", correct_idx, "#1a7f37")]
+    if wrong_idx:
+        sections.append(("Prediksi salah", wrong_idx, "#c62828"))
+
+    n_cols = 6
+    row_specs = []
+    for title, indices, color in sections:
+        for start in range(0, len(indices), n_cols):
+            row_specs.append((title if start == 0 else None, indices[start:start + n_cols], color))
+
+    fig, axes = plt.subplots(
+        len(row_specs), n_cols, figsize=(n_cols * 2.6, len(row_specs) * 3.1), squeeze=False
+    )
+    for row, (section_title, indices, color) in enumerate(row_specs):
+        for col in range(n_cols):
+            ax = axes[row, col]
+            ax.axis("off")
+            if col >= len(indices):
+                continue
+            index = indices[col]
+            with Image.open(file_paths[index]) as image:
+                ax.imshow(image.convert("RGB"))
+            ax.set_title(
+                f"Aktual: {class_names[y_true[index]]}\n"
+                f"Prediksi: {class_names[y_pred[index]]} ({confidence[index] * 100:.1f}%)",
+                fontsize=9,
+                color=color,
+            )
+        if section_title:
+            axes[row, 0].text(
+                -0.08, 0.5, section_title, transform=axes[row, 0].transAxes,
+                rotation=90, va="center", ha="right", fontsize=11, fontweight="bold",
+                color=color,
+            )
+
+    fig.suptitle(f"Contoh Prediksi {model_name} pada Test Set", fontsize=13)
+    fig.tight_layout(rect=(0.02, 0, 1, 0.97))
+    fig.savefig(output_dir / f"prediction_examples_{slugify(model_name)}.png", dpi=200)
+    plt.close(fig)
 
 
 def plot_results(results, y_true, class_names, output_dir):
@@ -270,7 +410,7 @@ def main():
     if not class_names:
         raise ValueError(f"Tidak ada folder kelas di {train_dir}")
 
-    test_ds = load_test_dataset(args.dataset_dir, class_names)
+    test_ds, file_paths = load_test_dataset(args.dataset_dir, class_names)
     y_true = np.concatenate([labels.numpy() for _, labels in test_ds])
     if y_true.size == 0:
         raise ValueError("Dataset test kosong.")
@@ -297,11 +437,38 @@ def main():
         else:
             print("  Tidak ada salah klasifikasi antar kelas.")
 
+        n_wrong = save_misclassified_csv(
+            name, model_result, y_true, file_paths, class_names, args.output_dir
+        )
+        plot_prediction_examples(
+            name, model_result, y_true, file_paths, class_names, args.output_dir
+        )
+        print(f"Gambar salah prediksi: {n_wrong} (daftar lengkap di misclassified_{slugify(name)}.csv)")
+
+    name_a, name_b = list(results)
+    mcnemar = mcnemar_exact(
+        y_true, results[name_a]["y_pred"], results[name_b]["y_pred"], name_a, name_b
+    )
+    with open(args.output_dir / "mcnemar_test.json", "w", encoding="utf-8") as file:
+        json.dump(mcnemar, file, indent=2, ensure_ascii=False)
+    print("\n--- Uji McNemar ---")
+    print(
+        f"{name_a} benar, {name_b} salah: {mcnemar['a_correct_b_wrong']} | "
+        f"{name_a} salah, {name_b} benar: {mcnemar['a_wrong_b_correct']} | "
+        f"keduanya benar: {mcnemar['both_correct']} | keduanya salah: {mcnemar['both_wrong']}"
+    )
+    print(
+        f"p-value = {mcnemar['p_value']:.4f} -> "
+        + ("signifikan" if mcnemar["significant"] else "tidak signifikan")
+        + f" pada alpha {ALPHA}"
+    )
+
+    excluded = {"classification_report", "y_pred", "probabilities"}
     serializable_results = {
         name: {
             key: value
             for key, value in model_result.items()
-            if key != "classification_report"
+            if key not in excluded
         }
         for name, model_result in results.items()
     }
@@ -315,6 +482,7 @@ def main():
             )
         },
         "models": serializable_results,
+        "mcnemar_test": mcnemar,
     }
     with open(args.output_dir / "test_metrics.json", "w", encoding="utf-8") as file:
         json.dump(output_json, file, indent=2, ensure_ascii=False)
@@ -366,6 +534,21 @@ def main():
             )
         else:
             report_lines.append("- Tidak ada salah klasifikasi antar kelas.")
+
+    report_lines.extend(
+        [
+            "",
+            "=== Uji McNemar (exact, dua sisi) ===",
+            f"{name_a} benar, {name_b} salah: {mcnemar['a_correct_b_wrong']}",
+            f"{name_a} salah, {name_b} benar: {mcnemar['a_wrong_b_correct']}",
+            f"Keduanya benar: {mcnemar['both_correct']}",
+            f"Keduanya salah: {mcnemar['both_wrong']}",
+            f"p-value: {mcnemar['p_value']:.4f}",
+            f"Kesimpulan pada alpha {ALPHA}: "
+            + ("selisih kedua model signifikan" if mcnemar["significant"]
+               else "selisih kedua model tidak signifikan"),
+        ]
+    )
 
     with open(
         args.output_dir / "test_classification_report.txt", "w", encoding="utf-8"
