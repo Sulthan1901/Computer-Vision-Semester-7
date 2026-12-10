@@ -9,7 +9,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
 IMG_SIZE = (224, 224)
-CLASS_NAMES = ("kertas_karton", "logam", "plastik")
+# Urutan harus sama dengan urutan folder (alfabetis) saat training
+CLASS_NAMES = ("kaca", "karton", "kertas", "logam", "plastik", "residu")
 MODEL_PATHS = {
     "EfficientNet-B0": ROOT / "results_efficientnet_b0" / "best_efficientnet_b0.keras",
     "MobileNetV3-Large": ROOT / "results_mobilenetv3" / "best_mobilenetv3_large.keras",

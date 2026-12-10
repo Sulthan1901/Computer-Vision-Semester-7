@@ -29,14 +29,15 @@ ROOT = Path(__file__).resolve().parent
 RAW_DIR = ROOT / "trashnet_raw"
 OUT_DIR = ROOT / "dataset_final"
 SPLITS_CSV = OUT_DIR / "splits.csv"
-NEEDED = {"cardboard", "paper", "plastic", "metal"}
+NEEDED = {"cardboard", "paper", "plastic", "metal", "glass", "trash"}
 
-# Jumlah yang diharapkan sesuai splits.csv resmi kelompok (dipakai untuk pengecekan)
-EXPECTED = {"train": 1321, "val": 284, "test": 284}
+# Jumlah yang diharapkan sesuai splits.csv resmi kelompok versi 6 kelas (dipakai untuk pengecekan)
+# 2.527 citra TrashNet dikurangi 6 citra konflik label (lihat konflik.csv) = 2.521 citra
+EXPECTED = {"train": 1765, "val": 378, "test": 378}
 
 
 def find_class_root(base: Path):
-    """Cari folder yang berisi subfolder cardboard/paper/plastic/metal."""
+    """Cari folder yang berisi keenam subfolder kelas TrashNet."""
     candidates = [base] + [p for p in base.rglob("*") if p.is_dir()]
     for c in candidates:
         names = {d.name.lower() for d in c.iterdir() if d.is_dir()}
