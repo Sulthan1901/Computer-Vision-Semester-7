@@ -1,36 +1,54 @@
 {
-  "test_samples": 284,
+  "test_samples": 378,
   "class_names": [
-    "kertas_karton",
+    "kaca",
+    "karton",
+    "kertas",
     "logam",
-    "plastik"
+    "plastik",
+    "residu"
   ],
   "test_class_counts": {
-    "kertas_karton": 149,
+    "kaca": 74,
+    "karton": 60,
+    "kertas": 89,
     "logam": 62,
-    "plastik": 73
+    "plastik": 72,
+    "residu": 21
   },
   "models": {
     "EfficientNet-B0": {
-      "accuracy": 0.954225352112676,
+      "accuracy": 0.8888888888888888,
       "macro_avg": {
-        "precision": 0.9411968313376765,
-        "recall": 0.9561326504283972,
-        "f1-score": 0.946981641285895,
-        "support": 284.0
+        "precision": 0.878882467585849,
+        "recall": 0.8810108761223295,
+        "f1-score": 0.8783146964937778,
+        "support": 378.0
       },
       "weighted_avg": {
-        "precision": 0.9582392017821496,
-        "recall": 0.954225352112676,
-        "f1-score": 0.9549878947073216,
-        "support": 284.0
+        "precision": 0.8914739461464256,
+        "recall": 0.8888888888888888,
+        "f1-score": 0.8885642298461486,
+        "support": 378.0
       },
       "per_class": {
-        "kertas_karton": {
-          "precision": 0.993006993006993,
-          "recall": 0.9530201342281879,
-          "f1-score": 0.9726027397260274,
-          "support": 149.0
+        "kaca": {
+          "precision": 0.8831168831168831,
+          "recall": 0.918918918918919,
+          "f1-score": 0.9006622516556292,
+          "support": 74.0
+        },
+        "karton": {
+          "precision": 0.9629629629629629,
+          "recall": 0.8666666666666667,
+          "f1-score": 0.9122807017543859,
+          "support": 60.0
+        },
+        "kertas": {
+          "precision": 0.8876404494382022,
+          "recall": 0.8876404494382022,
+          "f1-score": 0.8876404494382022,
+          "support": 89.0
         },
         "logam": {
           "precision": 0.8591549295774648,
@@ -39,151 +57,389 @@
           "support": 62.0
         },
         "plastik": {
-          "precision": 0.9714285714285714,
-          "recall": 0.9315068493150684,
-          "f1-score": 0.951048951048951,
-          "support": 73.0
+          "precision": 0.9076923076923077,
+          "recall": 0.8194444444444444,
+          "f1-score": 0.8613138686131386,
+          "support": 72.0
+        },
+        "residu": {
+          "precision": 0.7727272727272727,
+          "recall": 0.8095238095238095,
+          "f1-score": 0.7906976744186046,
+          "support": 21.0
         }
       },
       "confusion_matrix": [
         [
-          142,
-          5,
+          68,
+          0,
+          0,
+          3,
+          3,
+          0
+        ],
+        [
+          0,
+          52,
+          7,
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          79,
+          2,
+          3,
           2
         ],
         [
+          0,
+          0,
           1,
           61,
+          0,
           0
         ],
         [
+          7,
           0,
-          5,
-          68
-        ]
-      ],
-      "most_confused_class_pairs": [
-        {
-          "classes": [
-            "kertas_karton",
-            "logam"
-          ],
-          "total_misclassifications": 6,
-          "actual_first_predicted_second": 5,
-          "actual_second_predicted_first": 1
-        },
-        {
-          "classes": [
-            "logam",
-            "plastik"
-          ],
-          "total_misclassifications": 5,
-          "actual_first_predicted_second": 0,
-          "actual_second_predicted_first": 5
-        },
-        {
-          "classes": [
-            "kertas_karton",
-            "plastik"
-          ],
-          "total_misclassifications": 2,
-          "actual_first_predicted_second": 2,
-          "actual_second_predicted_first": 0
-        }
-      ],
-      "inference_latency": {
-        "mean_ms_per_image": 489.9646221841669,
-        "median_ms_per_image": 398.9066000212915,
-        "p95_ms_per_image": 969.9209800193782,
-        "images_per_second": 2.0409636833414515
-      }
-    },
-    "MobileNetV3-Large": {
-      "accuracy": 0.9295774647887324,
-      "macro_avg": {
-        "precision": 0.9130038975109399,
-        "recall": 0.9264982536891003,
-        "f1-score": 0.9151069104375845,
-        "support": 284.0
-      },
-      "weighted_avg": {
-        "precision": 0.9390787203274806,
-        "recall": 0.9295774647887324,
-        "f1-score": 0.9309972593764811,
-        "support": 284.0
-      },
-      "per_class": {
-        "kertas_karton": {
-          "precision": 0.9929577464788732,
-          "recall": 0.9463087248322147,
-          "f1-score": 0.9690721649484536,
-          "support": 149.0
-        },
-        "logam": {
-          "precision": 0.7922077922077922,
-          "recall": 0.9838709677419355,
-          "f1-score": 0.8776978417266187,
-          "support": 62.0
-        },
-        "plastik": {
-          "precision": 0.9538461538461539,
-          "recall": 0.8493150684931506,
-          "f1-score": 0.8985507246376812,
-          "support": 73.0
-        }
-      },
-      "confusion_matrix": [
-        [
-          141,
-          5,
+          1,
+          2,
+          59,
           3
         ],
         [
-          1,
-          61,
-          0
-        ],
-        [
           0,
-          11,
-          62
+          1,
+          1,
+          2,
+          0,
+          17
         ]
       ],
       "most_confused_class_pairs": [
         {
           "classes": [
-            "logam",
+            "kaca",
             "plastik"
           ],
-          "total_misclassifications": 11,
-          "actual_first_predicted_second": 0,
-          "actual_second_predicted_first": 11
+          "total_misclassifications": 10,
+          "actual_first_predicted_second": 3,
+          "actual_second_predicted_first": 7
         },
         {
           "classes": [
-            "kertas_karton",
-            "logam"
+            "karton",
+            "kertas"
           ],
-          "total_misclassifications": 6,
-          "actual_first_predicted_second": 5,
+          "total_misclassifications": 8,
+          "actual_first_predicted_second": 7,
           "actual_second_predicted_first": 1
         },
         {
           "classes": [
-            "kertas_karton",
+            "kertas",
             "plastik"
+          ],
+          "total_misclassifications": 4,
+          "actual_first_predicted_second": 3,
+          "actual_second_predicted_first": 1
+        },
+        {
+          "classes": [
+            "kaca",
+            "logam"
           ],
           "total_misclassifications": 3,
           "actual_first_predicted_second": 3,
           "actual_second_predicted_first": 0
+        },
+        {
+          "classes": [
+            "kertas",
+            "logam"
+          ],
+          "total_misclassifications": 3,
+          "actual_first_predicted_second": 2,
+          "actual_second_predicted_first": 1
+        },
+        {
+          "classes": [
+            "kertas",
+            "residu"
+          ],
+          "total_misclassifications": 3,
+          "actual_first_predicted_second": 2,
+          "actual_second_predicted_first": 1
+        },
+        {
+          "classes": [
+            "plastik",
+            "residu"
+          ],
+          "total_misclassifications": 3,
+          "actual_first_predicted_second": 3,
+          "actual_second_predicted_first": 0
+        },
+        {
+          "classes": [
+            "kaca",
+            "kertas"
+          ],
+          "total_misclassifications": 2,
+          "actual_first_predicted_second": 0,
+          "actual_second_predicted_first": 2
+        },
+        {
+          "classes": [
+            "logam",
+            "plastik"
+          ],
+          "total_misclassifications": 2,
+          "actual_first_predicted_second": 0,
+          "actual_second_predicted_first": 2
+        },
+        {
+          "classes": [
+            "logam",
+            "residu"
+          ],
+          "total_misclassifications": 2,
+          "actual_first_predicted_second": 0,
+          "actual_second_predicted_first": 2
+        },
+        {
+          "classes": [
+            "karton",
+            "logam"
+          ],
+          "total_misclassifications": 1,
+          "actual_first_predicted_second": 1,
+          "actual_second_predicted_first": 0
+        },
+        {
+          "classes": [
+            "karton",
+            "residu"
+          ],
+          "total_misclassifications": 1,
+          "actual_first_predicted_second": 0,
+          "actual_second_predicted_first": 1
         }
       ],
       "inference_latency": {
-        "mean_ms_per_image": 291.05072887388917,
-        "median_ms_per_image": 219.30715002235956,
-        "p95_ms_per_image": 783.3027150074478,
-        "images_per_second": 3.4358271627393693
+        "mean_ms_per_image": 239.07242116389585,
+        "median_ms_per_image": 185.92155000078492,
+        "p95_ms_per_image": 426.4239499971154,
+        "images_per_second": 4.182832947153076
+      }
+    },
+    "MobileNetV3-Large": {
+      "accuracy": 0.9074074074074074,
+      "macro_avg": {
+        "precision": 0.895778968718499,
+        "recall": 0.8991613493833501,
+        "f1-score": 0.8951395425887728,
+        "support": 378.0
+      },
+      "weighted_avg": {
+        "precision": 0.9123925724242156,
+        "recall": 0.9074074074074074,
+        "f1-score": 0.9078798309172805,
+        "support": 378.0
+      },
+      "per_class": {
+        "kaca": {
+          "precision": 0.9558823529411765,
+          "recall": 0.8783783783783784,
+          "f1-score": 0.9154929577464789,
+          "support": 74.0
+        },
+        "karton": {
+          "precision": 1.0,
+          "recall": 0.85,
+          "f1-score": 0.918918918918919,
+          "support": 60.0
+        },
+        "kertas": {
+          "precision": 0.8854166666666666,
+          "recall": 0.9550561797752809,
+          "f1-score": 0.918918918918919,
+          "support": 89.0
+        },
+        "logam": {
+          "precision": 0.8805970149253731,
+          "recall": 0.9516129032258065,
+          "f1-score": 0.9147286821705426,
+          "support": 62.0
+        },
+        "plastik": {
+          "precision": 0.9027777777777778,
+          "recall": 0.9027777777777778,
+          "f1-score": 0.9027777777777778,
+          "support": 72.0
+        },
+        "residu": {
+          "precision": 0.75,
+          "recall": 0.8571428571428571,
+          "f1-score": 0.8,
+          "support": 21.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          65,
+          0,
+          0,
+          3,
+          6,
+          0
+        ],
+        [
+          0,
+          51,
+          8,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          85,
+          2,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          0,
+          59,
+          0,
+          2
+        ],
+        [
+          2,
+          0,
+          0,
+          3,
+          65,
+          2
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          0,
+          18
+        ]
+      ],
+      "most_confused_class_pairs": [
+        {
+          "classes": [
+            "kaca",
+            "plastik"
+          ],
+          "total_misclassifications": 8,
+          "actual_first_predicted_second": 6,
+          "actual_second_predicted_first": 2
+        },
+        {
+          "classes": [
+            "karton",
+            "kertas"
+          ],
+          "total_misclassifications": 8,
+          "actual_first_predicted_second": 8,
+          "actual_second_predicted_first": 0
+        },
+        {
+          "classes": [
+            "kertas",
+            "residu"
+          ],
+          "total_misclassifications": 5,
+          "actual_first_predicted_second": 2,
+          "actual_second_predicted_first": 3
+        },
+        {
+          "classes": [
+            "kaca",
+            "logam"
+          ],
+          "total_misclassifications": 4,
+          "actual_first_predicted_second": 3,
+          "actual_second_predicted_first": 1
+        },
+        {
+          "classes": [
+            "logam",
+            "plastik"
+          ],
+          "total_misclassifications": 3,
+          "actual_first_predicted_second": 0,
+          "actual_second_predicted_first": 3
+        },
+        {
+          "classes": [
+            "kertas",
+            "logam"
+          ],
+          "total_misclassifications": 2,
+          "actual_first_predicted_second": 2,
+          "actual_second_predicted_first": 0
+        },
+        {
+          "classes": [
+            "logam",
+            "residu"
+          ],
+          "total_misclassifications": 2,
+          "actual_first_predicted_second": 2,
+          "actual_second_predicted_first": 0
+        },
+        {
+          "classes": [
+            "plastik",
+            "residu"
+          ],
+          "total_misclassifications": 2,
+          "actual_first_predicted_second": 2,
+          "actual_second_predicted_first": 0
+        },
+        {
+          "classes": [
+            "karton",
+            "plastik"
+          ],
+          "total_misclassifications": 1,
+          "actual_first_predicted_second": 1,
+          "actual_second_predicted_first": 0
+        }
+      ],
+      "inference_latency": {
+        "mean_ms_per_image": 141.77897142935618,
+        "median_ms_per_image": 152.3839500005124,
+        "p95_ms_per_image": 172.5653900182806,
+        "images_per_second": 7.053232153671444
       }
     }
+  },
+  "mcnemar_test": {
+    "method": "McNemar exact (binomial, dua sisi)",
+    "alpha": 0.05,
+    "model_a": "EfficientNet-B0",
+    "model_b": "MobileNetV3-Large",
+    "both_correct": 320,
+    "a_correct_b_wrong": 16,
+    "a_wrong_b_correct": 23,
+    "both_wrong": 19,
+    "discordant_pairs": 39,
+    "p_value": 0.3367836351899315,
+    "significant": false
   }
 }
